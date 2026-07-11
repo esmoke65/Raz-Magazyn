@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Jednorazówki | Magazyn</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    margin:0;
+    background:#050005;
+    color:white;
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    width:400px;
+    height:400px;
+    background:#ff0099;
+    filter:blur(150px);
+    top:-100px;
+    left:-100px;
+    opacity:.5;
+    animation:move 8s infinite alternate;
+}
+
+@keyframes move{
+    from{transform:translate(0,0)}
+    to{transform:translate(300px,300px)}
+}
+
+header{
+    text-align:center;
+    padding:30px;
+}
+
+h1{
+    color:#ff0099;
+    text-shadow:0 0 20px #ff0099;
+    font-size:40px;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#120012;
+    border:1px solid #ff0099;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 0 20px #ff009955;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 0 30px #ff0099;
+}
+
+.name{
+    font-size:20px;
+    color:#ff66cc;
+}
+
+.stock{
+    margin-top:15px;
+    font-size:18px;
+    color:#00ff88;
+}
+
+button{
+    background:#ff0099;
+    color:white;
+    border:0;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    margin:5px;
+}
+
+button:hover{
+    box-shadow:0 0 15px #ff0099;
+}
+
+.admin{
+    display:none;
+    background:#0d000d;
+    border:2px solid #ff0099;
+    padding:20px;
+    border-radius:20px;
+    margin-top:30px;
+}
+
+input{
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ff0099;
+    background:black;
+    color:white;
+    margin:5px;
+}
+
+.login{
+    text-align:center;
+    margin-top:30px;
+}
+
+@media(max-width:600px){
+h1{
+font-size:30px;
+}
+
+.card{
+padding:15px;
+}
+}
+
+</style>
+</head>
+
+
+<body>
+
+<header>
+<h1>💨 JEDNORAZÓWKI</h1>
+<p>Magazyn smaków</p>
+</header>
+
+
+<div class="container">
+
+<div class="grid" id="products"></div>
+
+
+<div class="login">
+<h2>Panel administratora</h2>
+
+<input id="pass" type="password" placeholder="Hasło">
+<button onclick="login()">Zaloguj</button>
+
+</div>
+
+
+<div class="admin" id="admin">
+
+<h2>Panel ADMIN</h2>
+
+<input id="newName" placeholder="Nowy smak">
+<button onclick="addProduct()">Dodaj smak</button>
+
+<hr>
+
+<div id="adminList"></div>
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+const ADMIN_PASSWORD="KOKOSEK01";
+
+
+let products = JSON.parse(localStorage.getItem("products")) || [
+
+"Lime Apple Mint",
+"Grape Mint",
+"Valencia Orange",
+"Grape Berry",
+"Lemon Mojito",
+"Grape Raspberry",
+"Prime Strawberry",
+"Mixed Berry",
+"Frozen Grape",
+"Kiwi Passion Fruit Guava",
+"Crazy Blueberry",
+"Dragon Fruit Ice",
+"Black Dragon Ice",
+"Bluberry Mint",
+"Aloe Blackcurrant",
+"Grape Slush",
+"Sour Cherry Candy",
+"Mr Blue"
+
+].map(name=>({name,stock:10}));
+
+
+function save(){
+localStorage.setItem("products",JSON.stringify(products));
+}
+
+
+function render(){
+
+let box=document.getElementById("products");
+
+box.innerHTML="";
+
+
+products.forEach((p,i)=>{
+
+box.innerHTML+=`
+
+<div class="card">
+
+<div class="name">${p.name}</div>
+
+<div class="stock">
+Pozostało: ${p.stock} szt.
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+function login(){
+
+let pass=document.getElementById("pass").value;
+
+
+if(pass===ADMIN_PASSWORD){
+
+document.getElementById("admin").style.display="block";
+renderAdmin();
+
+}else{
+
+alert("Złe hasło");
+
+}
+
+}
+
+
+
+function renderAdmin(){
+
+let box=document.getElementById("adminList");
+
+box.innerHTML="";
+
+
+products.forEach((p,i)=>{
+
+box.innerHTML+=`
+
+<div class="card">
+
+<b>${p.name}</b><br>
+
+<input type="number" value="${p.stock}" 
+onchange="changeStock(${i},this.value)">
+
+<button onclick="removeProduct(${i})">
+Usuń
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+
+function changeStock(i,value){
+
+products[i].stock=parseInt(value)||0;
+
+save();
+
+render();
+
+}
+
+
+
+function addProduct(){
+
+let name=document.getElementById("newName").value;
+
+
+if(name){
+
+products.push({
+name:name,
+stock:10
+});
+
+
+save();
+
+render();
+
+renderAdmin();
+
+}
+
+}
+
+
+
+function removeProduct(i){
+
+products.splice(i,1);
+
+save();
+
+render();
+
+renderAdmin();
+
+}
+
+
+render();
+
+</script>
+
+
+</body>
+</html>
